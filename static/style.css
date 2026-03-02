@@ -1,0 +1,1607 @@
+/* ═══════════════════════════════════════════════════════════════
+   AI INTERVIEW PLATFORM — style.css
+   Design tokens → Reset → Layout → Setup Screen → Chat Screen
+   → Messages → Typing indicator → Input bar → Connection status
+   → Utilities → Animations → Media queries
+═══════════════════════════════════════════════════════════════ */
+
+/* ─── 1. DESIGN TOKENS ─────────────────────────────────────── */
+:root {
+  /* Brand palette */
+  --color-primary:        #2563EB;
+  --color-primary-hover:  #1D4ED8;
+  --color-primary-active: #1E40AF;
+
+  --color-danger:         #DC2626;
+  --color-danger-hover:   #B91C1C;
+
+  --color-header-bg:      #0F172A;
+  --color-header-text:    #F8FAFC;
+
+  /* Surfaces */
+  --color-bg:             #F1F5F9;
+  --color-surface:        #FFFFFF;
+  --color-border:         #E2E8F0;
+  --color-border-focus:   #2563EB;
+
+  /* Text */
+  --color-text:           #1E293B;
+  --color-text-muted:     #64748B;
+  --color-text-light:     #94A3B8;
+
+  /* Message bubbles */
+  --color-ai-bubble-bg:   #FFFFFF;
+  --color-ai-bubble-border: #E2E8F0;
+  --color-user-bubble-bg: #2563EB;
+  --color-user-bubble-text: #FFFFFF;
+
+  /* Connection status */
+  --color-connected:      #22C55E;
+  --color-disconnected:   #EF4444;
+  --color-reconnecting:   #F59E0B;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Typography */
+  --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-size-xs:  11px;
+  --font-size-sm:  13px;
+  --font-size-base: 14px;
+  --font-size-md:  16px;
+  --font-size-lg:  18px;
+  --font-size-xl:  24px;
+  --font-size-2xl: 32px;
+  --line-height:   1.6;
+
+  /* Radii */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:  0 4px 16px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.06);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.08);
+
+  /* Transitions */
+  --transition-fast:   150ms ease;
+  --transition-normal: 250ms ease;
+
+  /* Layout */
+  --header-height:    60px;
+  --input-bar-height: 110px;
+  --chat-max-width:   800px;
+  --setup-max-width:  480px;
+}
+
+/* ─── 2. RESET ──────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  font-size: var(--font-size-base);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  height: 100%;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg { display: block; max-width: 100%; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ─── 3. ACCESSIBILITY UTILITY ──────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── 4. SCREEN WRAPPER ─────────────────────────────────────── */
+.screen {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+}
+
+/* Fade-in class toggled by JS on screen transitions */
+.screen.fade-in {
+  animation: screenFadeIn var(--transition-normal) forwards;
+}
+
+/* ─── 5. SHARED BUTTON STYLES ───────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Primary */
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  border: 2px solid transparent;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.btn-primary:active:not(:disabled) {
+  background: var(--color-primary-active);
+  transform: translateY(0);
+  box-shadow: none;
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Danger outline */
+.btn-danger-outline {
+  background: transparent;
+  color: var(--color-danger);
+  border: 1.5px solid var(--color-danger);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+.btn-danger-outline:hover {
+  background: #FEF2F2;
+  border-color: var(--color-danger-hover);
+  color: var(--color-danger-hover);
+  transform: translateY(-1px);
+}
+.btn-danger-outline:active {
+  background: #FEE2E2;
+  transform: translateY(0);
+}
+
+/* Large variant */
+.btn-large {
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--font-size-md);
+  border-radius: var(--radius-lg);
+  width: 100%;
+}
+
+/* ─── 6. SETUP SCREEN ───────────────────────────────────────── */
+#setup-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 50%, #0F172A 100%);
+  min-height: 100vh;
+}
+
+/* Setup header strip */
+.setup-header {
+  width: 100%;
+  padding: var(--space-5) var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.logo-text {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-header-text);
+  letter-spacing: -0.02em;
+}
+
+/* Main content area */
+.setup-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--setup-max-width);
+  padding: var(--space-10) var(--space-6) var(--space-8);
+  margin: 0 auto;
+}
+
+/* Card container */
+.setup-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8) var(--space-8);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Hero section */
+.setup-hero {
+  text-align: center;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.setup-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.03em;
+  margin-bottom: var(--space-3);
+}
+
+.setup-tagline {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+/* Form fields */
+.setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form-label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.form-hint {
+  font-weight: 400;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.form-required {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: var(--color-surface);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.form-input::placeholder {
+  color: var(--color-text-light);
+}
+
+.form-input:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Select wrapper (custom arrow) */
+.select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.select-wrapper .form-select {
+  padding-right: var(--space-8);
+}
+
+.select-arrow {
+  position: absolute;
+  right: var(--space-4);
+  font-size: 18px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* Tips section */
+.setup-tips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.tip-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+/* ─── 7. CHAT SCREEN ────────────────────────────────────────── */
+#chat-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* Chat header */
+.chat-header {
+  flex-shrink: 0;
+  height: var(--header-height);
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-6);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06), var(--shadow-sm);
+  z-index: 10;
+}
+
+.chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0; /* allow text truncation */
+}
+
+.chat-brand {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.role-badge {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: rgba(248,250,252,0.65);
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius-full);
+  padding: 2px var(--space-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.role-badge strong {
+  color: var(--color-header-text);
+  font-weight: 600;
+}
+
+.chat-header-right {
+  flex-shrink: 0;
+  margin-left: var(--space-4);
+}
+
+/* ─── 8. CONNECTION STATUS ──────────────────────────────────── */
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-full);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+  transition: all var(--transition-normal);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background-color var(--transition-normal);
+}
+
+/* Connected state */
+.connection-status.connected .status-dot  { background: var(--color-connected); }
+.connection-status.connected .status-label { color: var(--color-connected); }
+
+/* Disconnected state */
+.connection-status.disconnected .status-dot  { background: var(--color-disconnected); }
+.connection-status.disconnected .status-label { color: var(--color-disconnected); }
+
+/* Reconnecting state */
+.connection-status.reconnecting .status-dot {
+  background: var(--color-reconnecting);
+  animation: statusPulse 1s ease-in-out infinite;
+}
+.connection-status.reconnecting .status-label { color: var(--color-reconnecting); }
+
+/* ─── 9. CHAT BODY (scrollable message area) ────────────────── */
+.chat-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-6) var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar (Webkit) */
+#chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+#chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+#chat-messages::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+#chat-messages::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-light);
+}
+
+/* ─── 10. MESSAGE BUBBLES ───────────────────────────────────── */
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: 78%;
+  animation: messageSlideIn 200ms ease forwards;
+}
+
+/* AI messages — left aligned */
+.message-ai {
+  align-self: flex-start;
+  flex-direction: row;
+}
+
+/* User messages — right aligned */
+.message-user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+/* Avatar */
+.message-avatar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-header-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Bubble */
+.message-bubble {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  line-height: var(--line-height);
+  word-break: break-word;
+}
+
+/* AI bubble */
+.message-ai .message-bubble {
+  background: var(--color-ai-bubble-bg);
+  border: 1px solid var(--color-ai-bubble-border);
+  border-bottom-left-radius: var(--radius-sm);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* User bubble */
+.message-user .message-bubble {
+  background: var(--color-user-bubble-bg);
+  border: 1px solid transparent;
+  border-bottom-right-radius: var(--radius-sm);
+  color: var(--color-user-bubble-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.message-text {
+  font-size: var(--font-size-base);
+  margin-bottom: var(--space-1);
+}
+
+/* Timestamp */
+.message-time {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-light);
+  text-align: right;
+  margin-top: 2px;
+}
+
+.message-user .message-time {
+  color: rgba(255,255,255,0.55);
+  text-align: left;
+}
+
+/* ─── 11. TYPING INDICATOR ──────────────────────────────────── */
+.typing-indicator .message-bubble {
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 56px;
+}
+
+.typing-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text-light);
+  animation: typingBounce 1.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.typing-dot:nth-child(1) { animation-delay: 0ms;   }
+.typing-dot:nth-child(2) { animation-delay: 150ms;  }
+.typing-dot:nth-child(3) { animation-delay: 300ms;  }
+
+/* ─── 12. CHAT INPUT BAR ────────────────────────────────────── */
+.chat-input-bar {
+  flex-shrink: 0;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-6) var(--space-4);
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+  z-index: 10;
+}
+
+.input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+/* Textarea grows with content (JS resize), up to ~4 rows */
+.message-input {
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  resize: none;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-bg);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
+  overflow-y: auto;
+}
+
+.message-input::placeholder {
+  color: var(--color-text-light);
+}
+
+.message-input:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  background: var(--color-surface);
+}
+
+/* Disabled state: shows clearly that input is locked */
+.message-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--color-bg);
+  border-color: var(--color-border);
+}
+
+/* Send button (square icon) */
+.btn-send {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.btn-send-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.btn-send-label {
+  /* Hide text on small screens; visible on wider */
+  display: none;
+}
+
+/* Actions row: End button + char count */
+.input-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+}
+
+.char-count {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-light);
+}
+
+.char-count.warn {
+  color: var(--color-reconnecting); /* orange warning near limit */
+}
+
+/* ─── 13. EMPTY STATE (no messages yet) ─────────────────────── */
+.chat-messages:empty::before,
+.chat-messages--empty::before {
+  content: 'Your conversation will appear here.';
+  display: block;
+  text-align: center;
+  color: var(--color-text-light);
+  font-size: var(--font-size-sm);
+  margin: auto;
+  padding: var(--space-10) 0;
+}
+
+/* ─── 14. ANIMATIONS ────────────────────────────────────────── */
+@keyframes screenFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes messageSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0);    opacity: 0.4; }
+  30%            { transform: translateY(-6px); opacity: 1;   }
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1;   transform: scale(1);    }
+  50%       { opacity: 0.4; transform: scale(0.85); }
+}
+
+/* ─── 15. RESPONSIVE — TABLET (≤768px) ──────────────────────── */
+@media (max-width: 768px) {
+
+  /* Setup card: less horizontal padding on small screens */
+  .setup-card {
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--radius-lg);
+    margin: 0 var(--space-2);
+  }
+
+  .setup-main {
+    padding: var(--space-6) var(--space-4) var(--space-6);
+    max-width: 100%;
+  }
+
+  .setup-title {
+    font-size: var(--font-size-lg);
+  }
+
+  /* Chat header: shrink on small screens */
+  .chat-header {
+    padding: 0 var(--space-4);
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--header-height);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    gap: var(--space-2);
+  }
+
+  .chat-brand {
+    font-size: var(--font-size-base);
+  }
+
+  .role-badge {
+    max-width: 140px;
+  }
+
+  /* Chat messages: tighter padding */
+  #chat-messages {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    gap: var(--space-3);
+  }
+
+  /* Message bubbles: wider on small screens */
+  .message {
+    max-width: 92%;
+  }
+
+  /* Input bar */
+  .chat-input-bar {
+    padding: var(--space-2) var(--space-4) var(--space-3);
+  }
+
+  /* Show "Send" label alongside icon on tablet */
+  .btn-send {
+    width: auto;
+    padding: 0 var(--space-4);
+    gap: var(--space-1);
+  }
+
+  .btn-send-label {
+    display: inline;
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* ─── 16. RESPONSIVE — MOBILE (≤480px) ──────────────────────── */
+@media (max-width: 480px) {
+  .chat-header-left {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .role-badge {
+    font-size: 11px;
+    padding: 1px var(--space-2);
+  }
+
+  .message-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .message {
+    max-width: 96%;
+  }
+
+  .message-bubble {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+/* ─── 17. DESKTOP — WIDER CHAT CONTAINER (≥1024px) ──────────── */
+@media (min-width: 1024px) {
+  /* Centre the chat on wide screens */
+  .chat-body,
+  .chat-input-bar {
+    max-width: var(--chat-max-width);
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+  }
+
+  /* Give the input bar full-width background but centred content */
+  .chat-input-bar {
+    /* Re-apply full-width background */
+    max-width: 100%;
+    padding-left: calc(50% - var(--chat-max-width) / 2 + var(--space-6));
+    padding-right: calc(50% - var(--chat-max-width) / 2 + var(--space-6));
+  }
+
+  /* Show Send label on desktop */
+  .btn-send {
+    width: auto;
+    padding: 0 var(--space-5);
+    gap: var(--space-2);
+  }
+
+  .btn-send-label {
+    display: inline;
+  }
+}
+
+/* ─── 18. JS-INJECTED BUBBLE CLASSES (matches app.js DOM construction) ─── */
+/*
+  app.js creates:
+    div.message.message-ai  or  div.message.message-user
+      div.bubble          ← inner text content
+      div.message-meta    ← timestamp
+  Plus: div.message.message-ai.streaming during live chunks.
+  Plus: div.special-message.special-message-feedback / .special-message-error
+*/
+
+/* Inner bubble text (JS-created) */
+.message .bubble {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  line-height: var(--line-height);
+  font-size: var(--font-size-base);
+  word-break: break-word;
+  max-width: 100%;
+  position: relative;
+}
+
+/* AI inner bubble */
+.message-ai .bubble {
+  background: var(--color-ai-bubble-bg);
+  border: 1px solid var(--color-ai-bubble-border);
+  border-bottom-left-radius: var(--radius-sm);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* User inner bubble */
+.message-user .bubble {
+  background: var(--color-user-bubble-bg);
+  border: 1px solid transparent;
+  border-bottom-right-radius: var(--radius-sm);
+  color: var(--color-user-bubble-text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Timestamp (message-meta) */
+.message-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-light);
+  margin-top: 3px;
+  padding: 0 var(--space-1);
+}
+
+.message-ai .message-meta  { text-align: left; }
+.message-user .message-meta { text-align: right; color: var(--color-text-muted); }
+
+/* Streaming AI bubble: subtle pulse while chunks arrive */
+.message.streaming .bubble {
+  border-color: rgba(37, 99, 235, 0.30);
+  animation: streamingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes streamingPulse {
+  0%, 100% { border-color: rgba(37, 99, 235, 0.30); }
+  50%       { border-color: rgba(37, 99, 235, 0.60); }
+}
+
+/* Special messages: feedback & error banners */
+.special-message {
+  align-self: center;
+  max-width: 90%;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  line-height: 1.5;
+  animation: messageSlideIn 200ms ease forwards;
+}
+
+.special-message-feedback {
+  background: #F0FDF4;
+  border: 1px solid #86EFAC;
+  color: #166534;
+}
+
+.special-message-error {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+}
+
+/* Reconnect button inside error special-message */
+.reconnect-btn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  margin-left: var(--space-1);
+  font-family: inherit;
+}
+
+.reconnect-btn:hover {
+  color: var(--color-primary-hover);
+}
+
+/* ─── 19. CONNECTION STATUS — textContent mode ─────────────────
+   app.js sets connectionStatus.textContent directly (overwriting
+   child spans). The status classes still drive colour via the
+   element-level color property. We keep the span-based fallback
+   for the static preview but ensure the root element also carries
+   the colour so text-content mode looks correct.
+──────────────────────────────────────────────────────────────── */
+.connection-status.connected    { color: var(--color-connected);    }
+.connection-status.disconnected { color: var(--color-disconnected); }
+.connection-status.reconnecting { color: var(--color-reconnecting); }
+.connection-status.connecting   { color: var(--color-reconnecting); }
+.connection-status.error        { color: var(--color-disconnected); }
+
+/* ─── 20. AVATAR (for static HTML preview messages) ─────────── */
+/* Already handled by .message-avatar but ensure flex alignment
+   works when avatar is absent (JS-created bubbles don't include avatar) */
+.message:not(:has(.message-avatar)) {
+  gap: 0;
+}
+
+/* Fallback for browsers without :has() support */
+.message > .bubble:first-child {
+  /* If there's no avatar, give the bubble slight indentation */
+  margin-left: var(--space-1);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   21. VOICE UI — DESIGN TOKENS
+   These extend the root token set; all voice components reference these vars.
+═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Mic button */
+  --color-mic-idle:          #0F172A;                  /* = header bg */
+  --color-mic-idle-border:   rgba(255,255,255,0.18);
+  --color-mic-active:        #DC2626;                  /* = danger red */
+  --color-mic-active-hover:  #B91C1C;
+  --color-mic-ring:          rgba(220,38,38,0.30);
+  --mic-btn-size:            64px;
+
+  /* Speaker button */
+  --speaker-btn-size:        40px;
+
+  /* Visualizer bars */
+  --color-viz-record:        #2563EB;    /* blue during recording */
+  --color-viz-ai:            #22C55E;    /* green during AI speech */
+  --viz-bar-width:           4px;
+  --viz-bar-gap:             4px;
+  --viz-bar-max-h:           28px;
+  --viz-bar-min-h:           5px;
+
+  /* AI speaking indicator */
+  --color-ai-speaking-bg:    rgba(34,197,94,0.08);
+  --color-ai-speaking-border:rgba(34,197,94,0.25);
+
+  /* Voice mode badge */
+  --color-voice-badge-bg:    rgba(37,99,235,0.15);
+  --color-voice-badge-border:rgba(37,99,235,0.30);
+
+  /* Mode selector */
+  --color-mode-active-bg:    rgba(37,99,235,0.08);
+  --color-mode-active-border:#2563EB;
+  --color-mode-default-border:#E2E8F0;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   22. INTERVIEW MODE SELECTOR  (setup screen)
+   Two-button radio group: "Text Interview" | "Voice Interview"
+═══════════════════════════════════════════════════════════════════════════ */
+.mode-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-3);
+  border: 1.5px solid var(--color-mode-default-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  user-select: none;
+  min-height: 72px;
+  min-width: 44px;  /* minimum touch target */
+}
+
+.mode-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-mode-active-bg);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Active / selected — toggled by JS (.mode-btn--active) or aria-checked */
+.mode-btn--active,
+.mode-btn[aria-checked="true"] {
+  border-color: var(--color-mode-active-border);
+  background: var(--color-mode-active-bg);
+  color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+  font-weight: 600;
+}
+
+.mode-btn-icon {
+  font-size: 22px;
+  line-height: 1;
+  display: block;
+}
+
+.mode-btn-label {
+  font-size: var(--font-size-xs);
+  font-weight: inherit;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* Voice mode tip — shown when voice is selected */
+.voice-mode-tip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-primary);
+  background: var(--color-mode-active-bg);
+  border: 1px solid var(--color-voice-badge-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  line-height: 1.4;
+  animation: messageSlideIn 200ms ease forwards;
+}
+
+.voice-mode-tip[hidden] { display: none; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   23. VOICE MODE BADGE  (chat header)
+   JS sets data-mode="text"|"voice" and updates aria-label.
+═══════════════════════════════════════════════════════════════════════════ */
+.voice-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-3);
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(248,250,252,0.70);
+}
+
+.voice-mode-badge:hover {
+  background: rgba(255,255,255,0.14);
+  color: var(--color-header-text);
+}
+
+.voice-mode-badge:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Voice mode: highlighted blue */
+.voice-mode-badge[data-mode="voice"] {
+  background: var(--color-voice-badge-bg);
+  border-color: var(--color-voice-badge-border);
+  color: #93C5FD;   /* blue-300 — legible on dark header */
+}
+
+.voice-mode-badge-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Header right: flex row to hold connection-status + badge */
+.chat-header-right {
+  display: flex;
+  align-items: center;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   24. VOICE INPUT BAR
+   Shown in voice mode, hidden in text mode (JS toggles hidden attr).
+═══════════════════════════════════════════════════════════════════════════ */
+.voice-input-bar {
+  flex-shrink: 0;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.voice-input-bar:not([hidden]) { display: flex; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   25. RECORDING INDICATOR
+   Red pulsing dot + "REC" label + elapsed timer.
+   JS shows/hides via hidden attribute.
+═══════════════════════════════════════════════════════════════════════════ */
+.recording-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-danger);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: messageSlideIn 150ms ease forwards;
+}
+
+.recording-indicator[hidden] { display: none; }
+
+.rec-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  animation: recPulse 1s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.rec-label {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-danger);
+}
+
+.rec-timer {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;  /* prevent layout shift */
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   26. AUDIO VISUALIZER
+   5 vertical bars, CSS-only bounce animation.
+   .recording class → blue bars; .ai-speaking → green bars.
+   aria-hidden: purely decorative.
+═══════════════════════════════════════════════════════════════════════════ */
+.audio-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--viz-bar-gap);
+  height: var(--viz-bar-max-h);
+}
+
+.audio-visualizer[hidden] { display: none; }
+
+.viz-bar {
+  display: inline-block;
+  width: var(--viz-bar-width);
+  border-radius: 2px;
+  background: var(--color-viz-record);
+  animation: vizBounce 0.9s ease-in-out infinite;
+  transform-origin: bottom center;
+  height: var(--viz-bar-min-h);
+}
+
+/* Stagger each bar for a natural wave look */
+.viz-bar:nth-child(1) { animation-delay: 0ms;   height: 14px; }
+.viz-bar:nth-child(2) { animation-delay: 120ms; height: 22px; }
+.viz-bar:nth-child(3) { animation-delay: 60ms;  height: 28px; }
+.viz-bar:nth-child(4) { animation-delay: 180ms; height: 18px; }
+.viz-bar:nth-child(5) { animation-delay: 30ms;  height: 12px; }
+
+/* Green bars when AI is speaking */
+.audio-visualizer.ai-speaking .viz-bar {
+  background: var(--color-viz-ai);
+  animation-duration: 1.1s;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   27. MIC BUTTON
+   64px circle. idle: dark navy. recording: red + pulsing ring.
+   JS toggles .recording class + aria-pressed.
+═══════════════════════════════════════════════════════════════════════════ */
+.mic-btn {
+  position: relative;
+  width: var(--mic-btn-size);
+  height: var(--mic-btn-size);
+  border-radius: 50%;
+  background: var(--color-mic-idle);
+  border: 2px solid var(--color-mic-idle-border);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-md);
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+  min-width: 44px;  /* WCAG 2.5.5 */
+  min-height: 44px;
+}
+
+.mic-btn:hover:not(:disabled) {
+  background: #1E293B;
+  border-color: rgba(255,255,255,0.28);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+}
+
+.mic-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.mic-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.mic-btn:disabled,
+.mic-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Recording state */
+.mic-btn.recording,
+.mic-btn[aria-pressed="true"] {
+  background: var(--color-mic-active);
+  border-color: rgba(255,255,255,0.20);
+  box-shadow: 0 0 0 6px var(--color-mic-ring), var(--shadow-md);
+  animation: micPulseRing 1.2s ease-in-out infinite;
+}
+
+.mic-btn.recording:hover,
+.mic-btn[aria-pressed="true"]:hover {
+  background: var(--color-mic-active-hover);
+}
+
+.mic-btn-icon {
+  font-size: 22px;
+  line-height: 1;
+  display: block;
+}
+
+.mic-btn-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.75);
+  line-height: 1;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   28. SECONDARY ROW  (speaker button + error banner)
+═══════════════════════════════════════════════════════════════════════════ */
+.voice-secondary-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 320px;
+}
+
+/* Speaker / Mute Button */
+.speaker-btn {
+  width: var(--speaker-btn-size);
+  height: var(--speaker-btn-size);
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+  font-size: 18px;
+  line-height: 1;
+  min-width: 44px;   /* touch target */
+  min-height: 44px;
+}
+
+.speaker-btn:hover {
+  background: var(--color-border);
+  transform: translateY(-1px);
+}
+
+.speaker-btn:active { transform: translateY(0); }
+
+.speaker-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Muted state */
+.speaker-btn.muted,
+.speaker-btn[aria-pressed="true"] {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: var(--color-danger);
+}
+
+.speaker-btn-icon {
+  font-size: 18px;
+  line-height: 1;
+  display: block;
+  pointer-events: none;
+}
+
+/* Voice Error Banner */
+.voice-error-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  color: #991B1B;
+  line-height: 1.4;
+  max-width: 100%;
+  animation: messageSlideIn 150ms ease forwards;
+}
+
+.voice-error-banner[hidden] { display: none; }
+
+.voice-error-icon { font-size: 14px; flex-shrink: 0; }
+.voice-error-text { flex: 1; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   29. VOICE ACTIONS ROW  (End Interview in voice mode)
+═══════════════════════════════════════════════════════════════════════════ */
+.voice-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   30. AI SPEAKING INDICATOR
+   Thin banner pinned between chat body and input bar.
+   JS toggles hidden attribute.
+═══════════════════════════════════════════════════════════════════════════ */
+.ai-speaking-indicator {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  background: var(--color-ai-speaking-bg);
+  border-top: 1px solid var(--color-ai-speaking-border);
+  border-bottom: 1px solid var(--color-ai-speaking-border);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: #166534;
+  animation: messageSlideIn 150ms ease forwards;
+}
+
+.ai-speaking-indicator[hidden] { display: none; }
+
+.ai-speaking-icon { font-size: 14px; line-height: 1; }
+.ai-speaking-text { color: #166534; }
+
+/* Mini green bars */
+.ai-speaking-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+}
+
+.ai-bar {
+  display: inline-block;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-viz-ai);
+  animation: vizBounce 0.9s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.ai-bar:nth-child(1) { height: 6px;  animation-delay: 0ms;   }
+.ai-bar:nth-child(2) { height: 12px; animation-delay: 120ms; }
+.ai-bar:nth-child(3) { height: 14px; animation-delay: 60ms;  }
+.ai-bar:nth-child(4) { height: 10px; animation-delay: 180ms; }
+.ai-bar:nth-child(5) { height: 7px;  animation-delay: 30ms;  }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   31. VOICE ANIMATIONS
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* Visualizer bar bounce */
+@keyframes vizBounce {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
+  50%       { transform: scaleY(1);   opacity: 1;    }
+}
+
+/* Recording dot pulse */
+@keyframes recPulse {
+  0%, 100% { opacity: 1;   transform: scale(1);    }
+  50%       { opacity: 0.4; transform: scale(0.75); }
+}
+
+/* Mic button pulsing ring while recording */
+@keyframes micPulseRing {
+  0%, 100% { box-shadow: 0 0 0 4px var(--color-mic-ring), var(--shadow-md); }
+  50%       { box-shadow: 0 0 0 10px rgba(220,38,38,0.06), var(--shadow-md); }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   32. VOICE RESPONSIVE — TABLET (≤768px)
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .voice-input-bar {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .mode-selector { gap: var(--space-2); }
+
+  .mode-btn {
+    padding: var(--space-3) var(--space-2);
+    min-height: 64px;
+  }
+
+  /* Hide text label on badge at tablet to save space */
+  .voice-mode-badge-label { display: none; }
+  .voice-mode-badge        { padding: 3px var(--space-2); }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   33. VOICE RESPONSIVE — MOBILE (≤480px)
+   Mic is centred by default (flex column, align-items: center).
+   Thumb-reach is good since it sits at top of the fixed bottom bar.
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  :root { --mic-btn-size: 60px; }  /* slightly smaller on tiny screens */
+
+  .mode-btn {
+    min-height: 60px;
+    padding: var(--space-3) var(--space-2);
+  }
+
+  /* Collapse AI speaking indicator text, keep icon + bars */
+  .ai-speaking-text   { display: none; }
+  .ai-speaking-indicator { padding: var(--space-1) var(--space-3); }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   34. VOICE DESKTOP (≥1024px)
+   Voice input bar follows same centering rule as text input bar.
+═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  .voice-input-bar {
+    max-width: 100%;
+    padding-left:  calc(50% - var(--chat-max-width) / 2 + var(--space-6));
+    padding-right: calc(50% - var(--chat-max-width) / 2 + var(--space-6));
+  }
+}
